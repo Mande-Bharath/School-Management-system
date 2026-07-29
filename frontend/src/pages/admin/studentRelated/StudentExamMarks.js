@@ -19,7 +19,7 @@ const StudentExamMarks = ({ situation }) => {
     const { currentUser, userDetails, loading } = useSelector((state) => state.user);
     const { subjectsList } = useSelector((state) => state.sclass);
     const { response, error, statestatus } = useSelector((state) => state.student);
-    const params = useParams()
+    const { id, studentID: routeStudentID, subjectID } = useParams()
 
     const [studentID, setStudentID] = useState("");
     const [subjectName, setSubjectName] = useState("");
@@ -32,23 +32,21 @@ const StudentExamMarks = ({ situation }) => {
 
     useEffect(() => {
         if (situation === "Student") {
-            setStudentID(params.id);
-            const stdID = params.id
-            dispatch(getUserDetails(stdID, "Student"));
+            setStudentID(id);
+            dispatch(getUserDetails(id, "Student"));
         }
         else if (situation === "Subject") {
-            const { studentID, subjectID } = params
-            setStudentID(studentID);
-            dispatch(getUserDetails(studentID, "Student"));
+            setStudentID(routeStudentID);
+            dispatch(getUserDetails(routeStudentID, "Student"));
             setChosenSubName(subjectID);
         }
-    }, [situation]);
+    }, [dispatch, id, routeStudentID, situation, subjectID]);
 
     useEffect(() => {
         if (userDetails && userDetails.sclassName && situation === "Student") {
             dispatch(getSubjectList(userDetails.sclassName._id, "ClassSubjects"));
         }
-    }, [dispatch, userDetails]);
+    }, [dispatch, situation, userDetails]);
 
     const changeHandler = (event) => {
         const selectedSubject = subjectsList.find(

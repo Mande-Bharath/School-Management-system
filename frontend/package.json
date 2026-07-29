@@ -23,6 +23,7 @@
     "styled-components": "^5.3.10"
   },
   "scripts": {
+    "prebuild": "test -x node_modules/.bin/react-scripts || npm ci --include=dev",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",

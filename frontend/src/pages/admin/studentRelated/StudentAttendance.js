@@ -19,7 +19,7 @@ const StudentAttendance = ({ situation }) => {
     const { currentUser, userDetails, loading } = useSelector((state) => state.user);
     const { subjectsList } = useSelector((state) => state.sclass);
     const { response, error, statestatus } = useSelector((state) => state.student);
-    const params = useParams()
+    const { id, studentID: routeStudentID, subjectID } = useParams()
     const navigate = useNavigate();
 
     const [studentID, setStudentID] = useState("");
@@ -34,12 +34,10 @@ const StudentAttendance = ({ situation }) => {
 
     useEffect(() => {
         if (situation === "Student") {
-            setStudentID(params.id);
-            const stdID = params.id
-            dispatch(getUserDetails(stdID, "Student"));
+            setStudentID(id);
+            dispatch(getUserDetails(id, "Student"));
         }
         else if (situation === "Subject") {
-            const { studentID, subjectID } = params
             // validate subjectID to avoid 'undefined' or invalid ObjectId usage
             const isValidHex24 = subjectID && /^[0-9a-fA-F]{24}$/.test(subjectID);
             if (!isValidHex24) {
@@ -47,17 +45,17 @@ const StudentAttendance = ({ situation }) => {
                 navigate(-1);
                 return;
             }
-            setStudentID(studentID);
-            dispatch(getUserDetails(studentID, "Student"));
+            setStudentID(routeStudentID);
+            dispatch(getUserDetails(routeStudentID, "Student"));
             setChosenSubName(subjectID);
         }
-    }, [situation]);
+    }, [dispatch, id, navigate, routeStudentID, situation, subjectID]);
 
     useEffect(() => {
         if (userDetails && userDetails.sclassName && situation === "Student") {
             dispatch(getSubjectList(userDetails.sclassName._id, "ClassSubjects"));
         }
-    }, [dispatch, userDetails]);
+    }, [dispatch, situation, userDetails]);
 
     const changeHandler = (event) => {
         const selectedSubject = subjectsList.find(
